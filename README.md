@@ -6,7 +6,7 @@ Facebook Page: https://www.facebook.com/DeshSignalNews
 
 ## How articles work (please keep this system)
 
-Articles are data-driven. **Do not hand-edit `index.html` or `articles/*.html`** — they are generated.
+Articles are data-driven. **Do not hand-edit `index.html`, `latest.html`, `category/*.html` or `articles/*.html`** — they are generated.
 
 1. Add an entry to `articles.json`:
    ```json
@@ -25,9 +25,13 @@ Articles are data-driven. **Do not hand-edit `index.html` or `articles/*.html`**
    - `body` = list of paragraph strings. Wrap the lede in `**...**` for bold.
    - Article length target: 250–400 Bangla words, 6–9 short paragraphs
      (bold lede → when/where+source → details/numbers/quotes → background → closing next step).
-   - Put the card image at `assets/<slug>.jpg`.
-2. Run `python3 build.py` — regenerates `index.html` and `articles/<slug>.html`.
-3. Commit everything (articles.json, index.html, articles/, assets/) to `main`. Pages deploys automatically.
+   - `category` must be one of the names in `CATEGORIES` in `build.py`. To add a category, add it there first
+     (the build prints a warning for unknown names).
+   - Put the card image at `assets/<slug>.jpg`. The site shows only the top 16:9 part of the image
+     (1080x607 of a 1080x1350 card), so keep the photo there and any text below it.
+2. Run `python3 build.py` — regenerates `index.html`, `latest.html` (all news + search),
+   `category/*.html` and `articles/<slug>.html`.
+3. Commit everything (articles.json, index.html, latest.html, category/, articles/, assets/) to `main`. Pages deploys automatically.
 
 A daily automation (Muse) publishes 5 news items/day using exactly this flow, so if you
 change the structure, update `build.py` accordingly and tell the owner.
