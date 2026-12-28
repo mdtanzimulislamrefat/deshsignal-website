@@ -49,7 +49,8 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .bar .wrap::-webkit-scrollbar{display:none}
 .bar a{padding:12px 0 9px;border-bottom:3px solid transparent;font-weight:600;font-size:18px;white-space:nowrap}
 .bar a:hover{color:var(--green)}.bar a[aria-current]{color:var(--red);border-color:var(--red)}
-main{padding-top:26px;padding-bottom:56px}
+body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+.top,main{width:100%}main{flex:1 0 auto;padding-top:26px;padding-bottom:56px}
 
 .story h2,.story h3{transition:color .15s}.story:hover h2,.story:hover h3{color:var(--green)}
 .meta{color:var(--muted);font-size:15px}.meta b{color:var(--red);font-weight:600;margin-right:10px}
