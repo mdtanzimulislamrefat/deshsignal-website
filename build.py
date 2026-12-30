@@ -169,6 +169,8 @@ def page(title, desc, body, path, active="", prefix="", image="assets/logo.jpg",
     links = item("index.html", "প্রচ্ছদ") + item("latest.html", "সর্বশেষ") + cats
     url = f"{SITE}/{path}"
     return f"""<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-CS9P8D1XBM"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-CS9P8D1XBM');</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)}</title><meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{url}"><meta property="og:site_name" content="Desh Signal">
