@@ -271,6 +271,19 @@ for name, slug in CATEGORIES.items():
 for a in articles:
     path = f"articles/{a['slug']}.html"
     write(path, page(a["headline"] + " | Desh Signal", html.unescape(excerpt(a)), build_article(a), path, a["category"], "../", a["image"], "article"))
+urls = [(f"{SITE}/", articles[0]["date"] if articles else None),
+        (f"{SITE}/latest.html", articles[0]["date"] if articles else None)]
+urls += [(f"{SITE}/category/{slug}.html", next((a["date"] for a in articles if a["category"] == name), None))
+         for name, slug in CATEGORIES.items()]
+urls += [(f"{SITE}/articles/{a['slug']}.html", a["date"]) for a in articles]
+sitemap = ['<?xml version="1.0" encoding="UTF-8"?>',
+           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+for loc, lastmod in urls:
+    sitemap.append(f"  <url><loc>{esc(loc)}</loc>" + (f"<lastmod>{esc(lastmod)}</lastmod>" if lastmod else "") + "</url>")
+sitemap.append("</urlset>")
+write("sitemap.xml", "\n".join(sitemap) + "\n")
+write("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
+
 unknown = {a["category"] for a in articles} - set(CATEGORIES)
 if unknown:
     print("warning: add to CATEGORIES in build.py:", ", ".join(sorted(unknown)))
