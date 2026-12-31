@@ -27,6 +27,8 @@ Articles are data-driven. **Do not hand-edit `index.html`, `latest.html`, `categ
      (bold lede → when/where+source → details/numbers/quotes → background → closing next step).
    - `category` must be one of the names in `CATEGORIES` in `build.py`. To add a category, add it there first
      (the build prints a warning for unknown names).
+     Current names: জাতীয়, রাজনীতি, প্রতিরক্ষা, অর্থনীতি, আন্তর্জাতিক, সরকারি প্রকল্প, প্রযুক্তি, খেলা,
+     ইতিবাচক বাংলাদেশ, শিক্ষা ও চাকরি, প্রবাস, সারাদেশ, ফ্যাক্ট চেক.
    - Put the card image at `assets/<slug>.jpg`. The site shows only the top 16:9 part of the image
      (1080x607 of a 1080x1350 card), so keep the photo there and any text below it.
 2. Run `python3 build.py` — regenerates `index.html`, `latest.html` (all news + search),

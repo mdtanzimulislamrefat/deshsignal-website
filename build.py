@@ -3,7 +3,7 @@
 
 Generates: index.html, latest.html, category/<slug>.html, articles/<slug>.html
 """
-import html, json, pathlib, re
+import html, json, pathlib, re, unicodedata
 from urllib.parse import quote
 
 root = pathlib.Path(__file__).parent
@@ -12,14 +12,27 @@ FACEBOOK = "https://www.facebook.com/DeshSignalNews"
 ABOUT = "বাংলাদেশের প্রতিরক্ষা, রাজনীতি, সরকারি প্রকল্প ও ইতিবাচক উন্নয়নের খবর।"
 
 # Category name in articles.json -> page name in category/. Add new categories here.
+# The first MENU_COUNT are shown in the menu bar, the rest under "আরও".
 CATEGORIES = {
-    "প্রতিরক্ষা": "defence",
+    "জাতীয়": "national",
     "রাজনীতি": "politics",
+    "প্রতিরক্ষা": "defence",
+    "অর্থনীতি": "economy",
+    "আন্তর্জাতিক": "international",
     "সরকারি প্রকল্প": "projects",
+    "প্রযুক্তি": "technology",
+    "খেলা": "sports",
     "ইতিবাচক বাংলাদেশ": "positive-bangladesh",
+    "শিক্ষা ও চাকরি": "education-jobs",
+    "প্রবাস": "expatriates",
+    "সারাদেশ": "countrywide",
+    "ফ্যাক্ট চেক": "fact-check",
 }
+MENU_COUNT = 8
 
 articles = json.loads((root / "articles.json").read_text(encoding="utf-8"))
+for a in articles:  # Bangla letters like য় can be typed two ways; make them match CATEGORIES
+    a["category"] = unicodedata.normalize("NFC", a["category"].strip())
 articles.sort(key=lambda a: a["date"], reverse=True)
 
 CSS = """
@@ -33,7 +46,7 @@ a{color:inherit;text-decoration:none}
 img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:top;background:var(--soft)}
 h1,h2,h3,p{margin:0}
 h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.42;text-wrap:pretty}
-a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+a:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .wrap{max-width:1240px;margin:0 auto;padding-left:20px;padding-right:20px}
 .skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;background:var(--bg);padding:8px 14px;z-index:30}
 
@@ -45,8 +58,17 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .icon:hover{border-color:var(--green);color:var(--green)}
 .icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .bar{position:sticky;top:0;z-index:10;background:var(--bg);border-top:2px solid var(--green);border-bottom:2px solid var(--green)}
-.bar .wrap{display:flex;gap:30px;overflow-x:auto;scrollbar-width:none}
-.bar .wrap::-webkit-scrollbar{display:none}
+.bar .wrap{display:flex;gap:28px}
+.links{display:flex;gap:28px;min-width:0;overflow-x:auto;scrollbar-width:none}
+.links::-webkit-scrollbar{display:none}
+.more{position:relative;flex:none}
+.more summary{display:flex;align-items:center;gap:7px;padding:12px 0 9px;border-bottom:3px solid transparent;font-weight:600;font-size:18px;white-space:nowrap;cursor:pointer;list-style:none}
+.more summary::-webkit-details-marker{display:none}
+.more summary::after{content:"";width:8px;height:8px;border:solid;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.more[open] summary::after{transform:translateY(2px) rotate(225deg)}
+.more summary:hover{color:var(--green)}.more.on summary{color:var(--red);border-color:var(--red)}
+.more div{position:absolute;right:0;top:100%;min-width:220px;background:var(--bg);border:1px solid var(--line);border-top:2px solid var(--green);box-shadow:0 10px 24px rgba(7,57,42,.16);padding:6px 0}
+.more div a{display:block;padding:10px 18px;border:0}.more div a:hover{background:var(--soft)}
 .bar a{padding:12px 0 9px;border-bottom:3px solid transparent;font-weight:600;font-size:18px;white-space:nowrap}
 .bar a:hover{color:var(--green)}.bar a[aria-current]{color:var(--red);border-color:var(--red)}
 body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
@@ -101,7 +123,7 @@ figure{margin:0 0 24px}figcaption{background:var(--soft);border-left:3px solid v
 footer{background:var(--foot);color:#dcefe6;padding:34px 0}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:18px 40px}
 footer p{max-width:46ch}footer b{color:#fff;font-size:20px}
-footer nav{display:flex;flex-wrap:wrap;gap:8px 22px;align-content:start}footer a:hover{text-decoration:underline}
+footer nav{max-width:660px;display:flex;flex-wrap:wrap;gap:8px 22px;align-content:start}footer a:hover{text-decoration:underline}
 
 @media(max-width:980px){
 .lead,.lead.solo{grid-template-columns:minmax(0,1fr)}.lead>*{padding:0;border:0}.main{order:-1}
@@ -109,7 +131,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:8px 22px;align-content:start}footer a
 .secgrid,.read{grid-template-columns:minmax(0,1fr);gap:28px}}
 @media(max-width:640px){
 .wrap{padding-left:16px;padding-right:16px}.brand{font-size:22px;gap:9px}.brand svg{width:42px;height:38px}
-#today{display:none}.tools{gap:8px}.bar .wrap{gap:22px}.bar a{font-size:17px}main{padding-top:18px}
+#today{display:none}.tools{gap:8px}.bar .wrap,.links{gap:20px}.bar a,.more summary{font-size:17px}main{padding-top:18px}
 .main{text-align:left}.main h2{font-size:25px;margin-top:12px}.main .text{font-size:17px}
 .side{gap:14px}.side h3{font-size:16px}.feature{grid-template-columns:minmax(0,1fr);gap:12px}.feature h3{font-size:21px}
 .read article h1{font-size:27px}.copy p{font-size:18px}.sec{margin-top:36px}}
@@ -121,6 +143,10 @@ MARK = """<svg viewBox="334 240 426 398" aria-hidden="true"><circle cx="398" cy=
 SCRIPT = """
 document.getElementById('today').textContent=new Date().toLocaleDateString('bn-BD',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Dhaka'});
 document.getElementById('theme').onclick=function(){var r=document.documentElement,d=r.dataset.theme==='dark'?'light':'dark';r.dataset.theme=d;try{localStorage.setItem('theme',d)}catch(e){}};
+(function(){var m=document.getElementById('more'),l=document.querySelector('.links'),c=l.querySelector('[aria-current]');
+if(c)l.scrollLeft=c.offsetLeft-l.offsetLeft-60;
+document.addEventListener('click',function(e){if(!m.contains(e.target))m.open=false});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&m.open){m.open=false;m.firstElementChild.focus()}})})();
 """
 
 esc = html.escape
@@ -165,8 +191,12 @@ def page(title, desc, body, path, active="", prefix="", image="assets/logo.jpg",
     def item(href, name):
         current = ' aria-current="page"' if name == active else ""
         return f'<a href="{prefix}{href}"{current}>{name}</a>'
-    cats = "".join(item(f"category/{slug}.html", name) for name, slug in CATEGORIES.items())
-    links = item("index.html", "প্রচ্ছদ") + item("latest.html", "সর্বশেষ") + cats
+    cats = [item(f"category/{slug}.html", name) for name, slug in CATEGORIES.items()]
+    first = item("index.html", "প্রচ্ছদ") + item("latest.html", "সর্বশেষ")
+    links = first + "".join(cats)
+    on = " on" if active in list(CATEGORIES)[MENU_COUNT:] else ""
+    menu = f'''<div class="links">{first}{"".join(cats[:MENU_COUNT])}</div>
+<details class="more{on}" id="more"><summary>আরও</summary><div>{"".join(cats[MENU_COUNT:])}</div></details>'''
     url = f"{SITE}/{path}"
     return f"""<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-CS9P8D1XBM"></script>
@@ -187,7 +217,7 @@ def page(title, desc, body, path, active="", prefix="", image="assets/logo.jpg",
 <div class="tools"><span id="today"></span>
 <a class="icon" href="{prefix}latest.html#search" aria-label="খবর খুঁজুন"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></a>
 <button class="icon" id="theme" aria-label="লাইট বা ডার্ক মোড"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></svg></button></div></header>
-<nav class="bar" aria-label="বিভাগ"><div class="wrap">{links}</div></nav>
+<nav class="bar" aria-label="বিভাগ"><div class="wrap">{menu}</div></nav>
 <main class="wrap" id="main">{body}</main>
 <footer><div class="wrap"><p><b>Desh Signal</b><br>{ABOUT}</p>
 <nav aria-label="ফুটার">{links}<a href="{FACEBOOK}">ফেসবুক পেজ</a></nav></div></footer>
